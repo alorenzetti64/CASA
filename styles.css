@@ -274,3 +274,6 @@ button { color: inherit; }
 .whats-new-never { margin:16px 0 12px; padding:11px 12px; border:1px solid var(--line); border-radius:14px; display:flex; align-items:center; gap:9px; font-size:13px; font-weight:700; cursor:pointer; }
 .whats-new-never input { width:18px; height:18px; flex:0 0 auto; }
 .whats-new-ok { width:100%; }
+
+.google-sync { display:block; width:100%; margin:0 0 12px; min-height:44px; border:1px solid var(--line); border-radius:14px; background:#fff; color:var(--green); font:inherit; font-size:13px; font-weight:800; cursor:pointer; }
+.google-sync:disabled { opacity:.65; cursor:wait; }

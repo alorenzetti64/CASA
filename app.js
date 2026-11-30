@@ -100,6 +100,7 @@ function angeloAsEvent(g){
     description,
     event_owner:"Babbo",
     source:"angelo",
+    calendar_source:g.calendar_source==="SUPERLEGA"?"SUPERLEGA":"ANGELO",
     external:true,
     google_url:g.url||null
   };
@@ -154,7 +155,7 @@ function renderHero(){
 
 }
 
-function miniEvent(e){ return `<div class="mini-event"><div class="emoji">${e.source==="match"?"🏐":(e.source==="angelo"?"👨":(e.all_day?"🎉":"🕒"))}</div><div><strong>${linkify(e.title)}</strong><small>${esc(timeLabel(e))}${e.location?` · ${linkify(e.location)}`:""}${e.source==="match"?" · Partita del Babbo":e.source==="angelo"?" · Calendario ANGELO":""}</small></div></div>`; }
+function miniEvent(e){ return `<div class="mini-event"><div class="emoji">${e.source==="match"?"🏐":(e.source==="angelo"?"👨":(e.all_day?"🎉":"🕒"))}</div><div><strong>${linkify(e.title)}</strong><small>${esc(timeLabel(e))}${e.location?` · ${linkify(e.location)}`:""}${e.source==="match"?" · Partita del Babbo":e.source==="angelo"?` · Calendario ${esc(e.calendar_source||"ANGELO")}`:""}</small></div></div>`; }
 
 function postCard(p, controls=true){
   return `<article class="post-card ${p.pinned?"pinned-post":""}" data-id="${p.id}">
@@ -176,7 +177,7 @@ function eventCard(e){
   return `<article class="event-card" data-id="${e.id}">
     ${external?"":`<button class="more-button" data-menu="event:${e.id}">•••</button>`}
     <div class="event-row"><div class="event-datebox"><b>${d.getDate()}</b>${d.toLocaleDateString("it-IT",{month:"short"}).toUpperCase()}</div>
-    <div><span class="event-owner-pill">${OWNER_EMOJI[owner]} ${esc(owner)}</span>${external?`<span class="event-owner-pill">Google ANGELO</span>`:""}<h3>${linkify(e.title)}</h3><small>${esc(timeLabel(e))}${e.location?` · ${linkify(e.location)}`:""}</small>${e.description?`<p style="margin-top:7px">${linkify(e.description,true)}</p>`:""}</div></div>
+    <div><span class="event-owner-pill">${OWNER_EMOJI[owner]} ${esc(owner)}</span>${external?`<span class="event-owner-pill">Google ${esc(e.calendar_source||"ANGELO")}</span>`:""}<h3>${linkify(e.title)}</h3><small>${esc(timeLabel(e))}${e.location?` · ${linkify(e.location)}`:""}</small>${e.description?`<p style="margin-top:7px">${linkify(e.description,true)}</p>`:""}</div></div>
     ${!external && openMenu===`event:${e.id}` ? menuHtml("event",e.id):""}
   </article>`;
 }
@@ -192,7 +193,7 @@ function matchCard(m){
   </article>`;
 }
 function reconnectGoogleCard(){
-  return `<div class="error-box"><strong>Google Calendar va ricollegato.</strong><div style="margin-top:6px">Le partite non possono aggiornarsi finché non rinnovi il collegamento.</div><button type="button" class="primary small" data-reconnect-google style="margin-top:12px">Ricollega Google Calendar</button></div>`;
+  return `<div class="error-box"><strong>Google Calendar va ricollegato.</strong><div style="margin-top:6px">Gli eventi e le partite non possono aggiornarsi finché non rinnovi il collegamento.</div><button type="button" class="primary small" data-reconnect-google style="margin-top:12px">Ricollega Google Calendar</button></div>`;
 }
 function renderMatches(){
   const box=$("#matchList");
@@ -213,6 +214,7 @@ function renderOwnerEvents(){
   $("#ownerViewIcon").textContent=OWNER_EMOJI[owner];
   $("#ownerViewTitle").textContent=`Eventi ${owner}`;
   $("#ownerViewSubtitle").textContent="Gli eventi da oggi in avanti.";
+  $("#ownerGoogleSync").classList.toggle("hidden",owner!=="Babbo");
   const source=owner==="Babbo"?calendarItems():events;
   const list=source
     .filter(e=>(EVENT_OWNERS.includes(e.event_owner)?e.event_owner:"Family")===owner)
@@ -310,7 +312,7 @@ function renderCalendar(){
   const all=calendarItems();
   if(eventSearch){
     list=all.filter(e=>containsSearch([
-      e.title,e.description,e.location,e.event_owner,e.source,
+      e.title,e.description,e.location,e.event_owner,e.source,e.calendar_source,
       e.source==="match"?"partita babbo superlega":"",
       e.source==="angelo"?"google angelo babbo":""
     ],eventSearch));
@@ -329,7 +331,12 @@ function renderCalendar(){
 
 function renderAll(){ renderHome(); renderBoard(); renderCalendar(); renderMatches(); renderOwnerEvents(); updateNotificationUI(); updatePersonUI(); }
 
+function updateGoogleSyncButtons(){
+  $("[data-google-sync]").forEach(b=>{b.textContent=matchesNeedsReconnect?"Ricollega Google Calendar":"↻ Aggiorna Google Calendar";});
+}
 async function loadMatches(showToast=false){
+  const controls=$("[data-google-sync]");
+  if(showToast) controls.forEach(b=>{b.disabled=true;b.textContent="Aggiornamento…";});
   try{
     const r=await fetch(MATCHES_URL,{cache:"no-store"});
     const data=await r.json();
@@ -354,12 +361,15 @@ async function loadMatches(showToast=false){
     renderCalendar();
     renderHome();
     renderOwnerEvents();
-    if(showToast) toast("Partite aggiornate");
+    if(showToast) toast("Google Calendar aggiornato");
   }catch(e){
     console.error("CASA matches error",e);
-    if(showToast) toast("Non sono riuscito ad aggiornare le partite");
+    if(showToast) toast("Non sono riuscito ad aggiornare Google Calendar");
     const box=$("#matchList");
-    if(box&&!matches.length) box.innerHTML=`<div class="error-box">Non riesco a leggere il calendario SUPERLEGA in questo momento.</div>`;
+    if(box&&!matches.length) box.innerHTML=`<div class="error-box">Non riesco a leggere Google Calendar in questo momento.</div>`;
+  }finally{
+    controls.forEach(b=>{b.disabled=false;});
+    updateGoogleSyncButtons();
   }
 }
 
@@ -750,6 +760,7 @@ function bind(){
     const v=ev.target.closest("[data-view]"); if(v){setView(v.dataset.view);return;}
     if(ev.target.closest("#globalAdd")){openChoice();return;}
     if(ev.target.closest("#personButton")){openPersonSheet();return;}
+    if(ev.target.closest("[data-google-sync]")){if(matchesNeedsReconnect) await reconnectGoogleCalendar(); else await loadMatches(true);return;}
     if(ev.target.closest("[data-reconnect-google]")){await reconnectGoogleCalendar();return;}
     if(ev.target.closest("#refreshMatches")){await loadMatches(true);return;}
     if(ev.target.closest("#todayPrevDay")){shiftHomeDate(-1);return;}
@@ -799,7 +810,7 @@ async function init(){
 
   bind();
   if("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("./sw.js?v=25",{updateViaCache:"none"})
+    navigator.serviceWorker.register("./sw.js?v=26",{updateViaCache:"none"})
       .then(reg=>reg.update())
       .catch(console.error);
   }
