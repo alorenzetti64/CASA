@@ -810,7 +810,7 @@ async function init(){
 
   bind();
   if("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("./sw.js?v=26",{updateViaCache:"none"})
+    navigator.serviceWorker.register("./sw.js?v=27",{updateViaCache:"none"})
       .then(reg=>reg.update())
       .catch(console.error);
   }

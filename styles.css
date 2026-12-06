@@ -277,3 +277,12 @@ button { color: inherit; }
 
 .google-sync { display:block; width:100%; margin:0 0 12px; min-height:44px; border:1px solid var(--line); border-radius:14px; background:#fff; color:var(--green); font:inherit; font-size:13px; font-weight:800; cursor:pointer; }
 .google-sync:disabled { opacity:.65; cursor:wait; }
+
+/* Family portrait — Home */
+.hero-card.family-hero { padding:0; min-height:0; background:#fffaf4; }
+.hero-card.family-hero:after { display:none; }
+.family-banner { display:block; width:100%; height:auto; aspect-ratio:3/1; object-fit:cover; object-position:center; background:#f7f4ef; }
+.family-greeting { padding:16px 20px 19px; text-align:center; }
+.family-greeting .eyebrow { margin-bottom:5px; }
+.family-greeting h1 { font-size:clamp(23px,5.5vw,32px); }
+@media (max-width:560px) { .family-banner { aspect-ratio:2/1; } .family-greeting { padding:13px 15px 16px; } }

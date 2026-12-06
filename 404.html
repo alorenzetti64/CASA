@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=26" />
+  <link rel="stylesheet" href="./styles.css?v=27" />
 </head>
 <body>
   <div class="app-shell">
@@ -34,12 +34,13 @@
 
     <main id="appMain" class="main-content" aria-live="polite">
       <section id="view-home" class="view active">
-        <div class="hero-card">
-          <div class="hero-sun">☀️</div>
-          <p id="heroEyebrow" class="eyebrow">BUONGIORNO FAMIGLIA</p>
-          <h1 id="heroTitle">Buongiorno famiglia!</h1>
-          <p id="heroSubtitle">Vediamo cosa ci aspetta oggi.</p>
-          <div class="hero-garden" aria-hidden="true"><span>🌿</span><span>🌼</span><span>🏡</span><span>🌳</span><span>🌷</span></div>
+        <div class="hero-card family-hero">
+          <img class="family-banner" src="./family-banner.webp?v=27" alt="Ritratto della nostra famiglia" width="1440" height="480" fetchpriority="high" decoding="async">
+          <div class="family-greeting">
+            <p id="heroEyebrow" class="eyebrow">BUONGIORNO FAMIGLIA</p>
+            <h1 id="heroTitle">Buongiorno famiglia!</h1>
+            <p id="heroSubtitle">Vediamo cosa ci aspetta oggi.</p>
+          </div>
         </div>
 
         <div id="notificationBanner" class="notice-banner hidden">
@@ -259,6 +260,6 @@
 
   <div id="toast" class="toast hidden" role="status"></div>
 
-  <script type="module" src="./app.js?v=26"></script>
+  <script type="module" src="./app.js?v=27"></script>
 </body>
 </html>

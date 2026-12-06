@@ -1,5 +1,5 @@
-const CACHE = "casa-family-v26";
-const APP_SHELL = ["./?v=26","./index.html?v=26","./styles.css?v=26","./app.js?v=26","./manifest.json?v=26","./icons/icon-192.png","./icons/icon-512.png"];
+const CACHE = "casa-family-v27";
+const APP_SHELL = ["./?v=27","./index.html?v=27","./styles.css?v=27","./app.js?v=27","./manifest.json?v=27","./icons/icon-192.png","./icons/icon-512.png","./family-banner.webp?v=27"];
 
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(c => c.addAll(APP_SHELL)).then(() => self.skipWaiting()));
@@ -14,7 +14,7 @@ self.addEventListener("fetch", event => {
     event.respondWith(
       fetch(new Request(event.request,{cache:"reload"}))
         .catch(() => caches.match(event.request))
-        .then(r => r || caches.match("./index.html?v=26") || caches.match("./?v=26"))
+        .then(r => r || caches.match("./index.html?v=27") || caches.match("./?v=27"))
     );
     return;
   }
