@@ -105,7 +105,34 @@ function angeloAsEvent(g){
     google_url:g.url||null
   };
 }
-function calendarItems(){ return [...events,...matches.map(matchAsEvent),...angeloEvents.map(angeloAsEvent)]; }
+// Collapse matching copies across Google calendars, not manually entered CASA events.
+function uniqueGoogleItems(matchList, personalList){
+  const items=[];
+  const groups=new Map();
+  const normalizedTitle=t=>String(t||"").normalize("NFC").trim().replace(/\s+/g," ").toLocaleLowerCase("it");
+  const instant=(v,allDay)=>{
+    if(!v) return "";
+    if(allDay) return String(v).slice(0,10);
+    const ms=Date.parse(v);
+    return Number.isFinite(ms)?String(ms):String(v);
+  };
+  function add(raw,source,item){
+    const title=normalizedTitle(raw.title);
+    if(!title||!raw.start||!raw.end){items.push(item);return;}
+    const key=JSON.stringify([title,!!raw.all_day,instant(raw.start,raw.all_day),instant(raw.end,raw.all_day)]);
+    const slots=groups.get(key)||[];
+    const existing=slots.find(slot=>!slot.sources.has(source));
+    if(existing){existing.sources.add(source);return;}
+    slots.push({sources:new Set([source])});
+    groups.set(key,slots);
+    items.push(item);
+  }
+  matchList.forEach(m=>add(m,"SUPERLEGA",matchAsEvent(m)));
+  personalList.filter(g=>g.calendar_source!=="SUPERLEGA").forEach(g=>add(g,"ANGELO",angeloAsEvent(g)));
+  personalList.filter(g=>g.calendar_source==="SUPERLEGA").forEach(g=>add(g,"SUPERLEGA",angeloAsEvent(g)));
+  return items;
+}
+function calendarItems(){ return [...events,...uniqueGoogleItems(matches,angeloEvents)]; }
 function upcomingMatches(){
   const today=todayKey();
   return matches.filter(m=>String(m.start||"").slice(0,10)>=today);
@@ -332,10 +359,10 @@ function renderCalendar(){
 function renderAll(){ renderHome(); renderBoard(); renderCalendar(); renderMatches(); renderOwnerEvents(); updateNotificationUI(); updatePersonUI(); }
 
 function updateGoogleSyncButtons(){
-  $("[data-google-sync]").forEach(b=>{b.textContent=matchesNeedsReconnect?"Ricollega Google Calendar":"↻ Aggiorna Google Calendar";});
+  $$("[data-google-sync]").forEach(b=>{b.textContent=matchesNeedsReconnect?"Ricollega Google Calendar":"↻ Aggiorna Google Calendar";});
 }
 async function loadMatches(showToast=false){
-  const controls=$("[data-google-sync]");
+  const controls=$$("[data-google-sync]");
   if(showToast) controls.forEach(b=>{b.disabled=true;b.textContent="Aggiornamento…";});
   try{
     const r=await fetch(MATCHES_URL,{cache:"no-store"});
@@ -810,7 +837,7 @@ async function init(){
 
   bind();
   if("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("./sw.js?v=27",{updateViaCache:"none"})
+    navigator.serviceWorker.register("./sw.js?v=28",{updateViaCache:"none"})
       .then(reg=>reg.update())
       .catch(console.error);
   }
