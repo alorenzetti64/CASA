@@ -1,7 +1,7 @@
 # CASA · Famiglia
 
 PWA familiare condivisa con:
-- Home con eventi di oggi e ultima notizia
+- Home con eventi di oggi, striscia dei prossimi 7 giorni e ultima notizia
 - Bacheca condivisa con categorie
 - Calendario mensile condiviso
 - Creazione, modifica ed eliminazione di notizie ed eventi

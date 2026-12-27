@@ -277,8 +277,47 @@ function shiftHomeDate(delta){
   homeDate=iso(d);
   renderHome();
 }
+function weekDayLabel(key, index){
+  if(index===0) return "Oggi";
+  if(index===1) return "Domani";
+  const label=dateFrom(key).toLocaleDateString("it-IT",{weekday:"long"});
+  return label.charAt(0).toUpperCase()+label.slice(1);
+}
+function weekEventRow(e){
+  const owner=EVENT_OWNERS.includes(e.event_owner)?e.event_owner:"Family";
+  const who=e.source==="match"?"🏐 Partita del Babbo":`${OWNER_EMOJI[owner]} ${esc(owner)}`;
+  const when=e.all_day||!e.start_time?"Tutto il giorno":esc(timeLabel(e));
+  return `<div class="week-event"><span class="week-event-time">${when}</span><strong>${linkify(e.title)}</strong><small>${who}</small></div>`;
+}
+function renderWeek(){
+  const box=$("#weekStrip");
+  if(!box) return;
+  const start=dateFrom(todayKey());
+  const items=calendarItems();
+  const cards=[];
+  for(let i=0;i<7;i++){
+    const d=new Date(start); d.setDate(start.getDate()+i);
+    const key=iso(d);
+    const dayEvents=items.filter(e=>onDate(e,key)).sort((a,b)=>{
+      const allDay=(a.all_day||!a.start_time?0:1)-(b.all_day||!b.start_time?0:1);
+      return allDay||(a.start_time||"").localeCompare(b.start_time||"")||String(a.title).localeCompare(String(b.title),"it");
+    });
+    const shown=dayEvents.slice(0,4);
+    const extra=dayEvents.length-shown.length;
+    const body=dayEvents.length
+      ? shown.map(weekEventRow).join("")+(extra>0?`<div class="week-more">+${extra} ${extra===1?"altro impegno":"altri impegni"}</div>`:"")
+      : `<div class="week-empty">Nessun impegno</div>`;
+    const dateLabel=d.toLocaleDateString("it-IT",{day:"numeric",month:"short"});
+    cards.push(`<button type="button" class="week-day${i===0?" is-today":""}${key===homeDate?" is-selected":""}" data-week-date="${key}" aria-label="${esc(weekDayLabel(key,i))} ${esc(dateLabel)}: ${dayEvents.length} impegni">
+      <span class="week-day-head"><strong>${esc(weekDayLabel(key,i))}</strong><small>${esc(dateLabel)}</small></span>
+      ${body}
+    </button>`);
+  }
+  box.innerHTML=cards.join("");
+}
 function renderHome(){
   renderHero();
+  renderWeek();
   $("#todayPrevDay").disabled=false;
   $("#todayNextDay").disabled=false;
   const selected=dateFrom(homeDate);
@@ -792,6 +831,7 @@ function bind(){
     if(ev.target.closest("#refreshMatches")){await loadMatches(true);return;}
     if(ev.target.closest("#todayPrevDay")){shiftHomeDate(-1);return;}
     if(ev.target.closest("#todayNextDay")){shiftHomeDate(1);return;}
+    const weekDay=ev.target.closest("[data-week-date]"); if(weekDay){homeDate=weekDay.dataset.weekDate;renderHome();$(".today-card")?.scrollIntoView({behavior:"smooth",block:"start"});return;}
     if(ev.target.closest("#unreadLater")){dismissUnread();return;}
     if(ev.target.closest("[data-close-whats-new]")){closeWhatsNew();return;}
     if(ev.target.closest("[data-close-sheet]")){closeChoice();return;}

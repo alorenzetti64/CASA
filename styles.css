@@ -80,6 +80,22 @@ button { color: inherit; }
 .mini-event .emoji { width:42px; height:42px; display:grid; place-items:center; border-radius:50%; background:white; font-size:20px; }
 .mini-event strong { display:block; }
 .mini-event small { color:var(--muted); }
+.week-section { margin-top: 4px; }
+.week-heading { margin: 18px 2px 10px; }
+.week-strip { display:flex; gap:10px; overflow-x:auto; padding:2px 2px 10px; scroll-snap-type:x proximity; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
+.week-strip::-webkit-scrollbar { display:none; }
+.week-day { flex:0 0 158px; scroll-snap-align:start; text-align:left; border:1px solid rgba(236,230,223,.9); background:rgba(255,255,255,.88); border-radius:20px; box-shadow:var(--shadow); padding:12px; cursor:pointer; display:flex; flex-direction:column; gap:8px; align-items:stretch; }
+.week-day.is-today { background:linear-gradient(160deg,#fff3df,#fffaf2); border-color:#f2d7ae; }
+.week-day.is-selected { outline:2px solid var(--green); outline-offset:-2px; }
+.week-day-head { display:flex; justify-content:space-between; align-items:baseline; gap:8px; }
+.week-day-head strong { font-family:"Fredoka",sans-serif; font-size:16px; }
+.week-day-head small { color:var(--muted); font-weight:700; font-size:11px; white-space:nowrap; }
+.week-event { display:grid; gap:1px; padding:8px 9px; border-radius:13px; background:linear-gradient(90deg,#fff0e1,#fff7f0); }
+.week-event-time { color:var(--green); font-size:11px; font-weight:800; }
+.week-event strong { font-size:13px; line-height:1.25; overflow-wrap:anywhere; }
+.week-event small { color:var(--muted); font-size:11px; }
+.week-empty { color:var(--muted); font-size:12px; padding:8px 2px 2px; }
+.week-more { color:var(--green); font-size:11px; font-weight:800; padding:0 2px; }
 .home-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:14px 0; }
 .home-tile { position:relative; min-height: 165px; border:1px solid rgba(255,255,255,.9); border-radius:27px; box-shadow:var(--shadow); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; cursor:pointer; padding:18px; text-align:center; }
 .board-tile { background: linear-gradient(145deg,#ffe5eb,#fff4f6); }
